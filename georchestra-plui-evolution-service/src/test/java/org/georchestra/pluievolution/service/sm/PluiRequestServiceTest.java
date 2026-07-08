@@ -15,7 +15,6 @@ import org.georchestra.pluievolution.core.dao.acl.GeographicAreaDao;
 import org.georchestra.pluievolution.core.dao.request.PluiRequestDao;
 import org.georchestra.pluievolution.core.dto.GeometryType;
 import org.georchestra.pluievolution.core.dto.PluiRequest;
-import org.georchestra.pluievolution.core.dto.PluiRequestStatus;
 import org.georchestra.pluievolution.core.dto.PluiRequestType;
 import org.georchestra.pluievolution.core.dto.Point;
 import org.georchestra.pluievolution.core.entity.acl.GeographicAreaEntity;
@@ -102,7 +101,7 @@ class PluiRequestServiceTest {
 		pluiRequest.setLocalisation(point);
 		pluiRequest.setCreationDate(new Date());
 		pluiRequest.setUuid(UUID.randomUUID());
-		pluiRequest.setStatus(PluiRequestStatus.NOUVEAU);
+		pluiRequest.setStatus("NOUVEAU");
 		pluiRequest.setCodeInsee("35510");
 
 		Mockito.when(authentificationHelper.getUsername()).thenReturn("test");
@@ -163,6 +162,7 @@ class PluiRequestServiceTest {
 		initRedmine();
 		PluiRequestEntity entity = pluiRequestMapper.dtoToEntity(pluiRequest);
 		entity.setCreationDate(pluiRequest.getCreationDate());
+		entity.setRedmineId(2);
 		entity = pluiRequestDao.save(entity);
 		assertNull(entity.getConcertation());
 		assertNull(entity.getApprobation());

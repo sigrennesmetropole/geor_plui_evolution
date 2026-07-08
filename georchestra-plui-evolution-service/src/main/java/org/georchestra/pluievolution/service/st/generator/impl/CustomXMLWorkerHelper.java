@@ -49,7 +49,7 @@ public class CustomXMLWorkerHelper {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CustomXMLWorkerHelper.class);
 
 	private static final String DEFAULT_CSS = "/default.css";
-	private static final CustomXMLWorkerHelper myself = new CustomXMLWorkerHelper();
+	private static CustomXMLWorkerHelper instance = new CustomXMLWorkerHelper();
 	private TagProcessorFactory tagProcessorFactory;
 	private CssFile defaultCssFile;
 
@@ -58,7 +58,7 @@ public class CustomXMLWorkerHelper {
 	}
 
 	public static CustomXMLWorkerHelper getInstance() {
-		return myself;
+		return instance;
 	}
 
 	private CustomXMLWorkerHelper() {

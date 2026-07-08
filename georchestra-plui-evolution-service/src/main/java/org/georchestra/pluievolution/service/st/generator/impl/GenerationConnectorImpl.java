@@ -216,7 +216,12 @@ public class GenerationConnectorImpl implements GenerationConnector {
 
 		File convertedFile = null;
 		Document document = null;
-		try (FileOutputStream fop = new FileOutputStream(convertedFile = File.createTempFile("tmp", ".cnv", new File(temporaryDirectory)));
+		try {
+			convertedFile = File.createTempFile("tmp", ".cnv", new File(temporaryDirectory));
+		} catch (IOException e) {
+			throw new DocumentGenerationException("Failed to create temporary file for PDF conversion", e);
+		}
+		try (FileOutputStream fop = new FileOutputStream(convertedFile);
 				InputStream cssFileInputStream = StringUtils.isNotEmpty(freemarkerCssFile)
 						? Thread.currentThread().getContextClassLoader().getResourceAsStream(freemarkerCssFile)
 						: null) {
@@ -270,28 +275,29 @@ public class GenerationConnectorImpl implements GenerationConnector {
 		}
 		ensureTargetDirectoryFile();
 
-		File convertedFile = null;
-		try (FileOutputStream fop = new FileOutputStream(convertedFile = File.createTempFile("tmp", ".cnv", new File(temporaryDirectory)))) {
-			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("Temporary flyingsaucer convert file:{}", convertedFile);
+		try {
+			File convertedFile = File.createTempFile("tmp", ".cnv", new File(temporaryDirectory));
+			try (FileOutputStream fop = new FileOutputStream(convertedFile)) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Temporary flyingsaucer convert file:{}", convertedFile);
+				}
+				inputDocument = convertToXhtml(inputDocument);
+
+				ITextRenderer renderer = new ITextRenderer();
+				loadFonts(renderer);
+				renderer.setDocument(inputDocument.getFile());
+				renderer.setScaleToFit(true);
+				renderer.layout();
+
+				// Création du fichier PDF
+				renderer.createPDF(fop);
 			}
-			inputDocument = convertToXhtml(inputDocument);
-
-			ITextRenderer renderer = new ITextRenderer();
-			loadFonts(renderer);
-			renderer.setDocument(inputDocument.getFile());
-			renderer.setScaleToFit(true);
-			renderer.layout();
-
-			// Création du fichier PDF
-			renderer.createPDF(fop);
-
+			return new DocumentContent(
+					FilenameUtils.getBaseName(inputDocument.getFileName()) + "." + GenerationFormat.PDF.getExtension(),
+					GenerationFormat.PDF.getTypeMime(), convertedFile);
 		} catch (Exception e) {
 			throw new DocumentGenerationException("Failed to flysauve html", e);
 		}
-		return new DocumentContent(
-				FilenameUtils.getBaseName(inputDocument.getFileName()) + "." + GenerationFormat.PDF.getExtension(),
-				GenerationFormat.PDF.getTypeMime(), convertedFile);
 	}
 
 	private void loadFonts(ITextRenderer renderer) {

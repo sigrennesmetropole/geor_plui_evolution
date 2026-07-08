@@ -14,7 +14,6 @@ import org.georchestra.pluievolution.core.dto.Attachment;
 import org.georchestra.pluievolution.core.dto.AttachmentConfiguration;
 import org.georchestra.pluievolution.core.dto.GeographicArea;
 import org.georchestra.pluievolution.core.dto.PluiRequest;
-import org.georchestra.pluievolution.core.dto.PluiRequestStatus;
 import org.georchestra.pluievolution.core.dto.PluiRequestType;
 import org.georchestra.pluievolution.core.entity.acl.GeographicAreaEntity;
 import org.georchestra.pluievolution.core.entity.acl.GeographicEtablissementEntity;
@@ -33,6 +32,7 @@ import org.georchestra.pluievolution.service.sm.PluiRequestService;
 import org.locationtech.jts.geom.Geometry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,6 +73,9 @@ public class PluiRequestServiceImpl implements PluiRequestService {
 
 	private final AuthentificationHelper authentificationHelper;
 	private final RedmineHelper redmineHelper;
+
+	@Value("${pluievolution.request.initial-status:NOUVEAU}")
+	private String initialStatus;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -127,11 +130,6 @@ public class PluiRequestServiceImpl implements PluiRequestService {
 		// On s'assure que le type de la demande a bien ete renseigné
 		if (pluiRequest.getType() == null) {
 			throw new ApiServiceException(REQUEST_TYPE_NOT_FOUND);
-		}
-
-		// On defini le statut de la demande si non defini ou different de nouveau
-		if (pluiRequest.getStatus() == null || pluiRequest.getStatus() != PluiRequestStatus.NOUVEAU) {
-			pluiRequest.setStatus(PluiRequestStatus.NOUVEAU);
 		}
 
 		// on met à nul les champs dont on ne veut pas recuperer les values
@@ -303,10 +301,8 @@ public class PluiRequestServiceImpl implements PluiRequestService {
 			throw new ApiServiceException(REQUEST_TYPE_NOT_FOUND);
 		}
 
-		// On defini le statut de la demande si non defini ou different de nouveau
-		if (pluiRequest.getStatus() == null || pluiRequest.getStatus() != PluiRequestStatus.NOUVEAU) {
-			pluiRequest.setStatus(PluiRequestStatus.NOUVEAU);
-		}
+		// On defini le statut initial de la demande
+		pluiRequest.setStatus(initialStatus);
 
 		// On converti le dto en entité
 		PluiRequestEntity pluiRequestEntity = pluiRequestMapper.dtoToEntity(pluiRequest);

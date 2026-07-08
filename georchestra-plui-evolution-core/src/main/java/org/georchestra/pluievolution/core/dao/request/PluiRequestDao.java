@@ -1,5 +1,6 @@
 package org.georchestra.pluievolution.core.dao.request;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.georchestra.pluievolution.core.dao.QueryDslDao;
@@ -27,5 +28,12 @@ public interface PluiRequestDao extends QueryDslDao<PluiRequestEntity, Long> {
      */
     void deleteByUuid(UUID uuid);
 
-    PluiRequestEntity findByRedmineId(Integer redmineId);
+    /**
+     * Permet de trouver toutes les PluiRequestEntity correspondant à un id Redmine
+     * (peut retourner plusieurs résultats en cas de doublons)
+     * @param redmineId
+     * @return
+     */
+    List<PluiRequestEntity> findAllByRedmineId(Integer redmineId);
+
 }

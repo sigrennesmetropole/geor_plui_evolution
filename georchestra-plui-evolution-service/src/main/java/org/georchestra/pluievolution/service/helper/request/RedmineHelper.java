@@ -6,7 +6,6 @@ import static org.georchestra.pluievolution.service.common.constant.CommuneParam
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import com.taskadapter.redmineapi.Params;
 import com.taskadapter.redmineapi.internal.ResultsWrapper;
@@ -20,8 +19,8 @@ import org.georchestra.pluievolution.core.entity.request.PluiRequestEntity;
 import org.georchestra.pluievolution.service.acl.GeographicAreaService;
 import org.georchestra.pluievolution.service.exception.ApiServiceException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.taskadapter.redmineapi.AttachmentManager;
 import com.taskadapter.redmineapi.Include;
@@ -39,7 +38,6 @@ import com.taskadapter.redmineapi.internal.Transport;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @Slf4j
@@ -368,7 +366,6 @@ public class RedmineHelper {
 		}
 	}
 
-	@Scheduled(fixedRateString = "${redmine.synchro.rate:300}", timeUnit = TimeUnit.SECONDS)
 	@Transactional(readOnly = false)
 	public void updatePluiRequestsFromRedmine() throws ApiServiceException {
 		log.info("[SCHEDULED] Start synchro Redmine");
@@ -384,17 +381,17 @@ public class RedmineHelper {
 			params.add("op[updated_on]", ">=");
 			params.add("v[updated_on]", lastSynchro.getValeur());
 		}
-        try {
+		try {
 			ResultsWrapper<Issue> issues = getRedmineManager().getIssueManager().getIssues(params);
 			processIssues(issues.getResults());
 			lastSynchro.setValeur(LocalDate.now().toString());
 			configurationDao.save(lastSynchro);
-        } catch (RedmineException e) {
-            throw new ApiServiceException(e.getMessage(), e);
-        } finally {
+		} catch (RedmineException e) {
+			throw new ApiServiceException(e.getMessage(), e);
+		} finally {
 			log.info("[SCHEDULED] End synchro Redmine");
 		}
-    }
+	}
 
 	private void processIssues(List<Issue> results) {
 		int count = 0;
@@ -404,22 +401,21 @@ public class RedmineHelper {
 					count++;
 				}
 			}
-			log.info("Found {} Redmine issues, {} PLUIRequests were synchronized", results.size() ,count);
+			log.info("Found {} Redmine issues, {} PLUIRequests were synchronized", results.size(), count);
 		} else {
 			log.warn("No issues were found");
 		}
 	}
 
 	private boolean processIssue(Issue issue) {
-		PluiRequestEntity pluiRequest = pluiRequestDao.findByRedmineId(issue.getId());
-		if (pluiRequest != null) {
+		List<PluiRequestEntity> pluiRequests = pluiRequestDao.findAllByRedmineId(issue.getId());
+		for (PluiRequestEntity pluiRequest : pluiRequests) {
 			pluiRequest.setConcertation(issue.getCustomFieldById(concertationId) != null
 					? issue.getCustomFieldById(concertationId).getValue() : null);
 			pluiRequest.setApprobation(issue.getCustomFieldById(approbationId) != null
 					? issue.getCustomFieldById(approbationId).getValue() : null);
 			pluiRequestDao.save(pluiRequest);
-			return true;
 		}
-		return false;
+		return !pluiRequests.isEmpty();
 	}
 }

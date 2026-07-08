@@ -1,11 +1,12 @@
 # Pipeline variables
 variables:
   MAVEN_CLI_OPTS: "-s .m2/settings.xml -Dmaven.repo.local=.m2/repository --batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
-  MAVEN_CLI_OPTS_VERSION: "help:evaluate -Dexpression=project.version -q -DforceStdout"
+  MVN_ARGS: "-s /builds/rennes-metropole/plui-evolution/plui-evolution/.m2/settings.xml"
+  MAVEN_CLI_OPTS_VERSION: "help:evaluate -Dexpression=project.version -q -DforceStdout -s .m2/settings.xml -Dmaven.repo.local=.m2/repository"
   GIT_SUBMODULE_STRATEGY: recursive
   NODE_OPTIONS: "--max-old-space-size=8192"
   DOCKER_DISABLE: "true"
-  OSS_NPM_DISABLE: "true"
+
 
 # Cache policy - Share target folders between jobs - Note that key is related to a commit and is purged automatically after pipeline execution
 cache:
@@ -45,10 +46,10 @@ stages:
 # Build job with maven plugin execution policies define in parent pom
 pluievolutionapi:build:
   script:
-    - PROJET_VERSION=$(sh ./mvnw $MAVEN_CLI_OPTS_VERSION)
+    - PROJET_VERSION=$(mvn $MAVEN_CLI_OPTS_VERSION)
     - echo "PROJET_VERSION=$PROJET_VERSION" >> build.env
     - echo $PROJET_VERSION
-    - sh ./mvnw $MAVEN_CLI_OPTS -U package -Pprod
+    - mvn $MAVEN_CLI_OPTS -U package -Pprod
   stage: build
   except:
     refs:
@@ -69,10 +70,10 @@ pluievolutionapi:build:
   
 pluievolutionapi:build:master:
   script:
-    - PROJET_VERSION=$(sh ./mvnw $MAVEN_CLI_OPTS_VERSION)
+    - PROJET_VERSION=$(mvn $MAVEN_CLI_OPTS_VERSION)
     - echo "PROJET_VERSION=$PROJET_VERSION" >> build.env
     - echo $PROJET_VERSION
-    - sh ./mvnw $MAVEN_CLI_OPTS -U package -DskipTests -Pprod 
+    - mvn $MAVEN_CLI_OPTS -U package -DskipTests -Pprod 
   stage: build
   only:
     refs:
@@ -124,7 +125,7 @@ pluievolutionapi:sonar:master:
   allow_failure: true
   script:
     - >
-      sh ./mvnw $MAVEN_CLI_OPTS -U compile sonar:sonar
+      mvn $MAVEN_CLI_OPTS -U compile sonar:sonar
       -Dsonar.host.url=$SONAR_URL
       -Dsonar.login=$SONAR_TOKEN
       -Dsonar.gitlab.commit_sha=$CI_COMMIT_SHA
@@ -141,7 +142,7 @@ pluievolutionapi:pre_docker:
       - open/develop
       - /^release.*/
   script:
-    - export PROJET_VERSION=$(sh ./mvnw $MAVEN_CLI_OPTS_VERSION)
+    - export PROJET_VERSION=$(mvn $MAVEN_CLI_OPTS_VERSION)
     - echo "PROJET_VERSION=$PROJET_VERSION" >> build.env
     - echo $PROJET_VERSION  
     - ls $CI_PROJECT_DIR/georchestra-plui-evolution-api/target/
@@ -190,7 +191,7 @@ pluievolutionapi:docker:build:
     - eval $(ssh-agent -s)
     - ssh-add <(echo "$ansible_private_key" | base64 -d)
   script:
-    - export PROJET_VERSION=$(sh ./mvnw $MAVEN_CLI_OPTS_VERSION)
+    - export PROJET_VERSION=$(mvn $MAVEN_CLI_OPTS_VERSION)
     - echo "PROJET_VERSION=$PROJET_VERSION" >> build.env
     - echo $PROJET_VERSION
     - cp -f $CI_PROJECT_DIR/georchestra-plui-evolution-api/target/georchestra-plui-evolution-api-$PROJET_VERSION.war $CI_PROJECT_DIR/ansible/dockerize/files/georchestra-plui-evolution-api.war

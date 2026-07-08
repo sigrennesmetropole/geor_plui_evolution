@@ -1504,7 +1504,7 @@
                         "$ref": "#/components/schemas/Point"
                     },
                     "status": {
-                        "$ref": "#/components/schemas/PluiRequestStatus"
+                        "type": "string"
                     },
                     "type": {
                         "$ref": "#/components/schemas/PluiRequestType"
@@ -1565,18 +1565,6 @@
                             }
                         }
                     }
-                ]
-            },
-            "PluiRequestStatus": {
-                "type": "string",
-                "enum": [
-                    "NOUVEAU",
-                    "ANALYSE_EN_COURS",
-                    "PRODUCTION_EN_COURS",
-                    "EN_ATTENTE_VALIDATION_COMMUNE",
-                    "VALIDE_COMMUNE",
-                    "DEMANDE_NON_RECEVABLE",
-                    "DEMANDE_REFORMULEE"
                 ]
             },
             "PluiRequestType": {

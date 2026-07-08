@@ -70,6 +70,15 @@ public class GeoserverServiceImpl implements GeoserverService {
 
 	private static final String SERVICE_WMTS = "service=wmts";
 
+	private static final String REQUEST_DESCRIBE_DOMAINS = "request=describedomains";
+
+	private static final String DESCRIBE_DOMAINS_RESPONSE =
+			"<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+			"<md:Domains" +
+			" xmlns:md=\"http://demo.geo-solutions.it/share/wmts-multidim/wmts_multi_dimensional.xsd\"" +
+			" xmlns:ows=\"http://www.opengis.net/ows/1.1\">" +
+			"</md:Domains>";
+
 	private static final String BASIC = "Basic ";
 
 	private static final String GEOSERVER_CALQUE_ERROR = "Erreur lors de la récupération des informations sur le calque vers le GeoServer";
@@ -98,9 +107,20 @@ public class GeoserverServiceImpl implements GeoserverService {
 	public GeoserverStream getWms(GeographicArea area, String encoding, String queryString, String contentType)
 			throws ApiServiceException {
 
-		if (!enableWmts && queryString != null && queryString.toLowerCase().contains(SERVICE_WMTS)) {
-			LOG.warn("{} {}", GEOSERVER_SERVICE_ERROR, "Erreur WMTS");
-			throw new ApiServiceException(GEOSERVER_SERVICE_ERROR, ApiServiceExceptionsStatus.BAD_REQUEST);
+		if (queryString != null) {
+			String lowerQuery = queryString.toLowerCase();
+			if (lowerQuery.contains(SERVICE_WMTS) && lowerQuery.contains(REQUEST_DESCRIBE_DOMAINS)) {
+				LOG.info("DescribeDomains WMTS intercepted — returning empty domain response");
+				return GeoserverStream.builder()
+						.status(200)
+						.stream(new java.io.ByteArrayInputStream(DESCRIBE_DOMAINS_RESPONSE.getBytes(StandardCharsets.UTF_8)))
+						.mimeType("text/xml;charset=UTF-8")
+						.build();
+			}
+			if (!enableWmts && lowerQuery.contains(SERVICE_WMTS)) {
+				LOG.warn("{} {}", GEOSERVER_SERVICE_ERROR, "Erreur WMTS");
+				throw new ApiServiceException(GEOSERVER_SERVICE_ERROR, ApiServiceExceptionsStatus.BAD_REQUEST);
+			}
 		}
 		try (CloseableHttpClient httpClient = createHttpClient()) {
 

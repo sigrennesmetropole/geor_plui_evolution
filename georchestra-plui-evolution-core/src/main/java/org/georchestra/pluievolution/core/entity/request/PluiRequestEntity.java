@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.UUID;
 
 import org.georchestra.pluievolution.core.common.LongId;
-import org.georchestra.pluievolution.core.dto.PluiRequestStatus;
 import org.georchestra.pluievolution.core.dto.PluiRequestType;
 import org.georchestra.pluievolution.core.entity.acl.GeographicAreaEntity;
 import org.locationtech.jts.geom.Geometry;
@@ -74,9 +73,8 @@ public class PluiRequestEntity implements LongId {
 	@Column(name = "geometry", columnDefinition = "geometry")
 	private Geometry geometry;
 
-	@Enumerated(EnumType.STRING)
 	@Column(name = "status", length = 50)
-	private PluiRequestStatus status;
+	private String status;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "type", length = 20)
