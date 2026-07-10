@@ -74,7 +74,7 @@ public class PluiRequestServiceImpl implements PluiRequestService {
 	private final AuthentificationHelper authentificationHelper;
 	private final RedmineHelper redmineHelper;
 
-	@Value("${pluievolution.request.initial-status:NOUVEAU}")
+	@Value("${pluievolution.request.initial-status:Nouveau}")
 	private String initialStatus;
 
 	@Override

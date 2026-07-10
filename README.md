@@ -154,6 +154,8 @@ freemarker.fontsPath=fonts
 
 ```
 
+Il est également possible de modifier la valeur par défaut du status initial des demandes avec pluievolution.request.initial-status
+
 ## III - Configuration
 
 #### III.1 Configuration du certificat
