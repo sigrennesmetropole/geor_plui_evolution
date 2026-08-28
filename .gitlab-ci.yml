@@ -267,7 +267,7 @@ pluievolutionapi:deploy-karbon:dev:
       - /.*karbonification.*/
   variables:
     TARGET_ENV: dev
-    FORCE_POD: "true"
+    FORCE_PODS: "true"
     PARENT_COMMIT_BRANCH: $CI_COMMIT_BRANCH
     PARENT_SERVICE_LOGIN: $SERVICE_LOGIN
     PARENT_SERVICE_TOKEN: $SERVICE_TOKEN
@@ -286,7 +286,7 @@ pluievolutionapi:deploy-karbon:qua:
       - /.*karbonification.*/
   variables:
     TARGET_ENV: qua
-    FORCE_POD: "true"
+    FORCE_PODS: "true"
     PARENT_COMMIT_BRANCH: $CI_COMMIT_BRANCH
     PARENT_SERVICE_LOGIN: $SERVICE_LOGIN
     PARENT_SERVICE_TOKEN: $SERVICE_TOKEN
