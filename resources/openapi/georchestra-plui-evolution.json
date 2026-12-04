@@ -1080,6 +1080,12 @@
                     },
                     "layerProjection": {
                         "type": "string"
+                    },
+                    "attributeMappings": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
                     }
                 }
             },

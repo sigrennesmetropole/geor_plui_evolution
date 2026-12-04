@@ -28,6 +28,17 @@ class GeoserverServiceTest {
 
     @Autowired
     public GeoserverService geoserverService;
+
+    @Autowired
+    public ConfigurationService configurationService;
+
+    @Test
+    void testLayerConfigurationIncludesConfiguredAttributeMappings() {
+        var mappings = configurationService.getLayerConfigurations().getAttributeMappings();
+        assertEquals("statut", mappings.get("status"));
+        assertEquals("procedure_plui", mappings.get("plui_procedure"));
+    }
+
     @Test
     void testFunctionCql() throws CQLException {
         String filter1 = "strToLowerCase(object) LIKE '*test*'";

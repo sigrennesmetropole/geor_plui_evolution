@@ -255,6 +255,8 @@ pluievolutionapi:deploy-karbon:prepare:qua:
   variables:
     TRIGGERED_BY: pluievolution
     PARENT_PIPELINE_ID: $CI_PIPELINE_ID
+    REGISTRY_PULL_USER: $PLUIEVOLUTION_REGISTRY_PULL_USER
+    REGISTRY_PULL_TOKEN: $PLUIEVOLUTION_REGISTRY_PULL_TOKEN
 
 pluievolutionapi:deploy-karbon:dev:
   extends: .pluievolutionapi:deploy-karbon

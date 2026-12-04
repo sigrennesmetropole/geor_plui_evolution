@@ -1,6 +1,6 @@
 projectKey=rennes-metropole.plui-evolution.georchestra-plui-evolution
 serverUrl=https://sonar.boost.open.global
-serverVersion=25.9.0.112764
-dashboardUrl=https://sonar.boost.open.global/dashboard?id=rennes-metropole.plui-evolution.georchestra-plui-evolution&branch=v2.1.1
-ceTaskId=337bd0a6-64b1-4db0-bf39-6f176776881b
-ceTaskUrl=https://sonar.boost.open.global/api/ce/task?id=337bd0a6-64b1-4db0-bf39-6f176776881b
+serverVersion=26.5.0.122743
+dashboardUrl=https://sonar.boost.open.global/dashboard?id=rennes-metropole.plui-evolution.georchestra-plui-evolution&branch=v2.3.0
+ceTaskId=af8cdcb9-d5dd-4663-afca-51a57fdca9d9
+ceTaskUrl=https://sonar.boost.open.global/api/ce/task?id=af8cdcb9-d5dd-4663-afca-51a57fdca9d9

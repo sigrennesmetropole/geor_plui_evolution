@@ -11,7 +11,7 @@ Le projet **git** est construit comme suit :
 - `resources` :  les resources avec notamment :
   - `sql` qui contient les fichiers SQL d'initialisation
   - `swagger`qui contient le fichier swagger permettant de générer l'ensemble des services REST du back-office
-  
+
 Le back-office est construit à partir de la commande maven
 `mvn -DskipTest package`
 
@@ -45,7 +45,7 @@ Si l'installation est réalisée dans une base de données dédiée, il faut cr�
 
 ```sql
 CREATE DATABASE pluievolution
-    WITH 
+    WITH
     OWNER = pluievolution
     ENCODING = 'UTF8'
     LC_COLLATE = 'en_US.utf8'
@@ -82,7 +82,7 @@ java -Djava.io.tmpdir=/tmp/jetty \
       -jar /usr/local/jetty/start.jar"
 ```
 
-* Soit en lançant l'application SpringBoot à partir du JAR 
+* Soit en lançant l'application SpringBoot à partir du JAR
 
 ```
 java -jar plui-evolution.jar
@@ -98,7 +98,7 @@ temporary.directory=${java.io.tmpdir}/plui-evolution
 logging.level.org.springframework=DEBUG
 logging.level.org.georchestra=DEBUG
 
-# SERVER 
+# SERVER
 server.port=<port applicatif pour l'exécution en springboot>
 
 # BDD
@@ -156,11 +156,37 @@ freemarker.fontsPath=fonts
 
 Il est également possible de modifier la valeur par défaut du status initial des demandes avec pluievolution.request.initial-status
 
+#### II.3 - Correspondance des attributs de la couche GeoServer
+
+La propriété `pluievolution.geoserver.attribute-mappings` permet d'adapter le front-office au nom des attributs de la couche GeoServer `pluievolution.geoserver.layerName` (par défaut `detailed_plui_request`), lorsque ceux-ci diffèrent des noms attendus.
+
+Il s'agit d'une map dont :
+* la **clé** (entre crochets) est le nom fonctionnel du champ attendu par la fiche de la demande dans MapStore ;
+* la **valeur** est le nom de l'attribut correspondant dans la couche GeoServer.
+
+```properties
+pluievolution.geoserver.attribute-mappings[<champ fonctionnel>]=<attribut GeoServer>
+```
+
+Par exemple, si la couche expose les attributs `statut` et `procedure_plui` :
+
+```properties
+pluievolution.geoserver.attribute-mappings[status]=statut
+pluievolution.geoserver.attribute-mappings[plui_procedure]=procedure_plui
+```
+
+Fonctionnement :
+* la map est renvoyée telle quelle au front-office par le service `GET /carto/layerConfiguration` (champ `attributeMappings`) ;
+* à l'affichage d'une demande, le front-office lit, pour chaque clé, la valeur de l'attribut GeoServer configuré et la place dans le champ fonctionnel ;
+* les champs non déclarés, ou dont l'attribut configuré est absent de l'entité, conservent la valeur de l'attribut de même nom. La propriété est donc facultative : sans elle, les noms d'attributs de la couche sont utilisés directement.
+
+Un exemple complet figure dans `georchestra-plui-evolution-api/src/main/resources/plui-evolution/exemple.properties`.
+
 ## III - Configuration
 
 #### III.1 Configuration du certificat
 
-Un script est lancé au déploiement de l'image docker de l'application afin de permettre d'ajouter un ou des certificats dans un ou des keystores.  
+Un script est lancé au déploiement de l'image docker de l'application afin de permettre d'ajouter un ou des certificats dans un ou des keystores.
 
 **Pour ajouter un seul certificat**
 
