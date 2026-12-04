@@ -93,10 +93,6 @@
 		</dependency>
 		<dependency>
 			<groupId>io.springfox</groupId>
-			<artifactId>springfox-swagger-ui</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>io.springfox</groupId>
 			<artifactId>springfox-boot-starter</artifactId>
 		</dependency>
 		<dependency>
@@ -199,13 +195,13 @@
 					</execution>
 				</executions>
 			</plugin>
-
-			<!-- War Spring Boot -->
+			
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-war-plugin</artifactId>
 				<executions>
 					<execution>
+						<!-- War Spring Boot -->
 						<id>a-war</id>
 						<phase>package</phase>
 						<goals>
@@ -221,15 +217,8 @@
 							</packagingExcludes>
 						</configuration>
 					</execution>
-				</executions>
-			</plugin>
-
-			<!-- WAR with final name -->
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-war-plugin</artifactId>
-				<executions>
 					<execution>
+						<!-- War final -->
 						<id>b-war</id>
 						<phase>package</phase>
 						<goals>
@@ -268,13 +257,6 @@
 							</target>
 						</configuration>
 					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-antrun-plugin</artifactId>
-				<executions>
 					<execution>
 						<id>copy-jar-without-version2</id>
 						<phase>package</phase>
@@ -292,7 +274,6 @@
 					</execution>
 				</executions>
 			</plugin>
-
 		</plugins>
 	</build>
 
